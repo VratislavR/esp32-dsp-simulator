@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 DSP simulátor</title>
+<meta name="description" content="Online simulátor ESP32 s generátorom signálu a osciloskopom na cvičenia číslicového spracovania signálov.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231c1a17'/><path d='M4 16c4-14 8-14 12 0s8 14 12 0' fill='none' stroke='%23ffd23f' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ESP32 DSP simulátor</h1>
+  <label>Príklad <select id="example"></select></label>
+  <button id="run" class="primary">Spustiť</button>
+  <button id="pause" disabled>Pozastaviť</button>
+  <button id="stop" disabled>Zastaviť</button>
+  <span id="status" role="status">Pripravené</span>
+  <a id="task" target="_blank" rel="noopener" hidden>Zadanie cvičenia</a>
+  <a href="https://github.com/VratislavR/esp32-dsp-simulator#readme" target="_blank" rel="noopener">Návod</a>
+</header>
+
+<main>
+  <section aria-label="Program">
+    <h2>Program</h2>
+    <div class="editor">
+      <pre id="gutter" aria-hidden="true">1</pre>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Zdrojový kód skeču. Tab vloží medzery, po stlačení Esc sa klávesom Tab dá odísť."></textarea>
+    </div>
+    <pre id="errors" role="alert" hidden></pre>
+    <h2>Sériový monitor</h2>
+    <pre id="serial" tabindex="0" aria-label="Výstup sériového monitora"></pre>
+    <form id="rx"><input id="rxText" aria-label="Text pre ESP32" placeholder="Text pre ESP32"><button>Poslať</button></form>
+  </section>
+
+  <section aria-label="Pracovisko">
+    <div class="row">
+      <h2>Zapojenie</h2>
+      <button id="wireLab">Zapojiť vzorovo</button>
+      <button id="clearWires">Odpojiť všetko</button>
+      <label>Pridať
+        <select id="addPart">
+          <option value="">súčiastku…</option>
+          <option value="led">LED s rezistorom</option>
+          <option value="button">Tlačidlo</option>
+          <option value="pot">Potenciometer</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint" id="hint" role="status">Vodič pripojíte kliknutím na dva vývody. Kliknutím na vodič ho odstránite.</p>
+    <svg id="scene" viewBox="0 0 900 400" role="group" aria-label="Schéma zapojenia"></svg>
+    <div id="parts" class="row"></div>
+    <ul id="problems" role="status"></ul>
+
+    <div class="instruments">
+      <fieldset>
+        <legend>Generátor</legend>
+        <label>Priebeh <select id="gShape"><option value="sine">sínus</option><option value="square">štvorec</option><option value="triangle">trojuholník</option></select></label>
+        <label>Frekvencia [Hz] <input id="gF" type="number" min="0.1" max="100000" step="any" value="100"></label>
+        <label>Rozkmit [Vpp] <input id="gVpp" type="number" min="0" max="20" step="0.1" value="1"></label>
+        <label>Offset [V] <input id="gOff" type="number" min="-10" max="10" step="0.05" value="0"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Časy ESP32 [µs]</legend>
+        <label>analogRead <input id="tAdc" type="number" min="1" max="1000" step="any" value="90"></label>
+        <label>dacWrite <input id="tDac" type="number" min="0.1" max="1000" step="any" value="8"></label>
+        <label>výpočet v loop() <input id="tLoop" type="number" min="0.5" max="10000" step="any" value="3"></label>
+        <p class="hint">Orientačné hodnoty. Rýchlosť výpočtu simulátor nemeria, skutočné časy zmerajte na kite.</p>
+      </fieldset>
+    </div>
+
+    <h2>Osciloskop</h2>
+    <canvas id="scope" width="1000" height="480" role="img" aria-label="Obrazovka osciloskopu, namerané hodnoty sú v tabuľke pod ňou"></canvas>
+    <div class="row">
+      <label>Čas/dielik <select id="tb"></select></label>
+      <label>Spúšťanie <select id="trig"><option value="0">CH1</option><option value="1">CH2</option></select></label>
+      <label>Kurzor A <input id="curA" type="range" min="0" max="1000" value="400"></label>
+      <label>Kurzor B <input id="curB" type="range" min="0" max="1000" value="600"></label>
+      <output id="curOut"></output>
+    </div>
+    <table>
+      <thead><tr><th>Kanál</th><th>V/dielik</th><th>Väzba</th><th>Vpp</th><th>Stred</th><th>Frekvencia</th></tr></thead>
+      <tbody id="channels"></tbody>
+    </table>
+  </section>
+</main>
+<footer>Beží celý v prehliadači, program sa nikam neodosiela. Licencia MIT. Simulácia nenahrádza meranie na skutočnom ESP32.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
